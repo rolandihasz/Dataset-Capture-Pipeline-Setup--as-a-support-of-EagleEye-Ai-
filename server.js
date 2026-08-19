@@ -101,16 +101,12 @@ const TEMP_IMAGE_PATH = path.join(__dirname, 'current_frame_tmp.jpg');
 
 const captureFrame = () => {
   return new Promise((resolve) => {
-    let vfFilters = [];
+    let cmd;
     if (cropConfig.enabled) {
-      vfFilters.push(`crop=${cropConfig.width}:${cropConfig.height}:${cropConfig.x}:${cropConfig.y}`);
+      cmd = `python capture_screen.py "${TEMP_IMAGE_PATH}" ${cropConfig.x} ${cropConfig.y} ${cropConfig.width} ${cropConfig.height}`;
+    } else {
+      cmd = `python capture_screen.py "${TEMP_IMAGE_PATH}"`;
     }
-
-    const vfOption = vfFilters.length > 0 ? `-vf "${vfFilters.join(',')}"` : '';
-    const inputOption = USE_USB_WEBCAM
-      ? `-f video4linux2 -input_format mjpeg -video_size 1920x1080 -i ${WEBCAM_DEVICE}`
-      : `-rtsp_transport tcp -i "${RTSP_URL}"`;
-    const cmd = `ffmpeg -y ${inputOption} -vframes 1 -q:v 2 ${vfOption} "${TEMP_IMAGE_PATH}"`;
 
     exec(cmd, { timeout: 3000 }, (error) => {
       if (error) {
