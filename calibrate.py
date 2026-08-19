@@ -1,6 +1,7 @@
 import mss
 import mss.tools
 import os
+import time
 
 OUTPUT_FILE = r"c:\Users\rolan\Documents\ai\calibration.png"
 
@@ -11,6 +12,8 @@ def calibrate():
         # you may need to change this index to 2, 3, etc. or just use index 0 for all monitors.
         monitor = sct.monitors[1]
         
+        print("Waiting 5 seconds for you to Alt+Tab to the game...")
+        time.sleep(5)
         print("Taking a full-screen screenshot...")
         sct_img = sct.grab(monitor)
         
