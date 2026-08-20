@@ -16,17 +16,10 @@ async function testOCR() {
   // 2. Convert to grayscale and threshold to make it plain black on white for OCR
   const COLOR_FILTER = '-vf "colorchannelmixer=rr=1:rg=0:rb=0,format=gray,normalize,negate"';
 
-  // You can toggle between USB Webcam and IP Camera here:
-  // USB Webcam (Linux):
-  const WEBCAM_DEVICE = '/dev/video0';
+  // Capture screen using Python mss and PIL script
   await new Promise((resolve) => {
-    exec(`ffmpeg -y -f video4linux2 -input_format mjpeg -video_size 1920x1080 -i ${WEBCAM_DEVICE} -vframes 1 -q:v 2 ${COLOR_FILTER} "${IMAGE_PATH}"`, { timeout: 3000 }, resolve);
+    exec(`python capture_screen.py "${IMAGE_PATH}"`, { timeout: 3000 }, resolve);
   });
-
-  // IP Camera (RTSP):
-  // await new Promise((resolve) => {
-  //   exec(`ffmpeg -y -rtsp_transport tcp -i "${RTSP_URL}" -vframes 1 -q:v 2 ${COLOR_FILTER} "${IMAGE_PATH}"`, { timeout: 3000 }, resolve);
-  // });
 
   if (!fs.existsSync(IMAGE_PATH)) {
     console.log("❌ Failed to capture image from camera stream.");
